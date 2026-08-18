@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CarSerra: vitrine de carros e motos da Serra Gaúcha.">
+  <meta name="theme-color" content="#111a24">
+  <title>CarSerra | Veículos na Serra Gaúcha</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="logo" href="#topo" aria-label="CarSerra, página inicial">Car<span>Serra</span></a>
+      <nav aria-label="Navegação principal">
+        <a href="#estoque">Veículos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <a class="btn btn-outline" href="#contato">Anunciar carro</a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <span class="eyebrow">Vitrine de veículos da Serra Gaúcha</span>
+          <h1 id="hero-title">O sonho do carro próprio começa aqui</h1>
+          <p>Encontre seu próximo carro ou moto na Serra Gaúcha, compare as opções e fale diretamente com o anunciante.</p>
+          <a class="btn btn-primary hero-action" href="#busca">Encontrar meu veículo <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="hero-visual" role="img" aria-label="Ilustração institucional de um veículo moderno parcialmente coberto por um pano vermelho">
+          <div class="mountains mountains-back"></div>
+          <div class="mountains mountains-front"></div>
+          <div class="road"></div>
+          <div class="vehicle-silhouette"><span class="window window-left"></span><span class="window window-right"></span><span class="wheel wheel-left"></span><span class="wheel wheel-right"></span></div>
+          <div class="red-cover"></div>
+          <div class="hero-visual-copy"><span>CarSerra</span><strong>Uma nova conquista espera por você.</strong><small>Imagem institucional</small></div>
+        </div>
+
+        <div id="busca" class="search-card">
+          <div class="search-card-title"><strong>Encontre o seu veículo</strong><span>Filtros simples, escolha mais segura.</span></div>
+          <div class="search-grid">
+            <label for="marca">Marca
+              <select id="marca">
+                <option value="">Todas as marcas</option>
+                <option>Audi</option><option>BMW</option><option>BYD</option><option>Caoa Chery</option><option>Changan</option><option>Chevrolet</option><option>Citroën</option><option>Fiat</option><option>Ford</option><option>GAC</option><option>GWM</option><option>Honda</option><option>Hyundai</option><option>JAC</option><option>Jaecoo</option><option>Jeep</option><option>Kia</option><option>Land Rover</option><option>Leapmotor</option><option>Lexus</option><option>Mercedes-Benz</option><option>Mitsubishi</option><option>Nissan</option><option>Omoda</option><option>Peugeot</option><option>Porsche</option><option>RAM</option><option>Renault</option><option>Seres</option><option>Subaru</option><option>Suzuki</option><option>Toyota</option><option>Volkswagen</option><option>Volvo</option><option>Yamaha</option>
+              </select>
+            </label>
+            <label for="modelo">Modelo<input id="modelo" type="text" placeholder="Ex.: Onix, Fazer, Corolla"></label>
+            <label for="preco">Preço máximo
+              <select id="preco"><option value="">Qualquer preço</option><option value="30000">Até R$ 30 mil</option><option value="50000">Até R$ 50 mil</option><option value="80000">Até R$ 80 mil</option><option value="120000">Até R$ 120 mil</option></select>
+            </label>
+            <button class="btn btn-primary search-btn" type="button" onclick="buscarCarros()">Buscar veículos</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estoque" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Destaques</span><h2>Veículos em destaque</h2></div>
+          <button class="link-btn" type="button" onclick="abrirCatalogo()">Ver catálogo completo <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="vehicle-tabs" role="tablist" aria-label="Filtrar veículos em destaque">
+          <button class="vehicle-tab is-active" type="button" role="tab" aria-selected="true" data-page-type="todos" onclick="filtrarTipo('todos')">Todos</button>
+          <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-page-type="carro" onclick="filtrarTipo('carro')">Carros</button>
+          <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-page-type="moto" onclick="filtrarTipo('moto')">Motos</button>
+        </div>
+        <div id="carros" class="car-grid" aria-live="polite"></div>
+        <p id="resultado" class="resultado" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="how"><div class="container"><span class="eyebrow">Simples e seguro</span><h2>Comprar seu próximo carro ficou mais fácil.</h2><div class="steps"><article class="step"><b>01</b><h3>Encontre</h3><p>Use os filtros e descubra opções que combinam com seus planos.</p></article><article class="step"><b>02</b><h3>Compare</h3><p>Veja as informações principais antes de tomar sua decisão.</p></article><article class="step"><b>03</b><h3>Converse</h3><p>Fale com o anunciante pelo WhatsApp para tirar suas dúvidas.</p></article></div></div></section>
+
+    <section id="contato" class="cta"><div class="container cta-box"><div><span class="eyebrow">Tem um veículo para vender?</span><h2>Coloque seu veículo na CarSerra.</h2><p>Estamos iniciando nossa operação e criando uma vitrine de veículos para compradores da Serra Gaúcha.</p></div><a id="whatsapp-contato" class="btn btn-light" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div></section>
+  </main>
+
+  <footer><div class="container footer"><strong>Car<span>Serra</span></strong><p>Portal de veículos da Serra Gaúcha</p><small>© 2026 CarSerra. Projeto inicial.</small></div></footer>
+
+  <div id="catalogo-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogo-title" tabindex="-1">
+      <header class="modal-header"><div><span class="eyebrow">CarSerra</span><h2 id="catalogo-title">Catálogo de veículos</h2></div><button class="modal-close" type="button" aria-label="Fechar catálogo" onclick="fecharCatalogo()">×</button></header>
+      <div class="modal-content">
+        <div class="vehicle-tabs" role="tablist" aria-label="Filtrar catálogo">
+          <button class="vehicle-tab is-active" type="button" role="tab" aria-selected="true" data-catalog-type="todos" onclick="filtrarCatalogo('todos')">Todos</button>
+          <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-catalog-type="carro" onclick="filtrarCatalogo('carro')">Carros</button>
+          <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-catalog-type="moto" onclick="filtrarCatalogo('moto')">Motos</button>
+        </div>
+        <div id="catalogo-carros" class="car-grid catalog-grid" aria-live="polite"></div>
+        <p id="catalogo-resultado" class="resultado" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
