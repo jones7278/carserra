@@ -1,71 +1,59 @@
-const configuracao = {
-  whatsappNumero: "",
-  mensagemContato: "Olá! Gostaria de saber mais sobre a CarSerra."
-};
+const configuracao={whatsappNumero:"",mensagemContato:"Olá! Gostaria de saber mais sobre a CarSerra."};
+let veiculos=[];
+let veiculoDetalhesAtual=null;
+const estado={tipoPagina:"todos",tipoCatalogo:"todos",ultimoFoco:null};
 
-// Estrutura estática preparada para futura API, banco de dados e painel /admin.
-const veiculos = [
-  {id:"car-001",tipo:"carro",marca:"Hyundai",modelo:"HB20",versao:"Comfort Plus",ano:2022,quilometragem:"48.000 km",cambio:"Manual",combustivel:"Flex",preco:68990,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"car-002",tipo:"carro",marca:"Toyota",modelo:"Corolla",versao:"XEi 2.0",ano:2020,quilometragem:"76.000 km",cambio:"Automático",combustivel:"Flex",preco:109900,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"car-003",tipo:"carro",marca:"Volkswagen",modelo:"T-Cross",versao:"200 TSI",ano:2021,quilometragem:"61.000 km",cambio:"Automático",combustivel:"Flex",preco:96900,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"car-004",tipo:"carro",marca:"Chevrolet",modelo:"Onix",versao:"LT 1.0",ano:2023,quilometragem:"39.000 km",cambio:"Manual",combustivel:"Flex",preco:74990,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"car-005",tipo:"carro",marca:"Fiat",modelo:"Strada",versao:"Freedom",ano:2022,quilometragem:"55.000 km",cambio:"Manual",combustivel:"Flex",preco:82900,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"car-006",tipo:"carro",marca:"Honda",modelo:"Civic",versao:"EXL 2.0",ano:2019,quilometragem:"82.000 km",cambio:"Automático",combustivel:"Flex",preco:105900,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"mot-001",tipo:"moto",marca:"Honda",modelo:"CG 160",versao:"Titan",ano:2023,quilometragem:"12.000 km",cambio:"Manual",combustivel:"Gasolina",preco:16490,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true},
-  {id:"mot-002",tipo:"moto",marca:"Yamaha",modelo:"Fazer",versao:"FZ25",ano:2022,quilometragem:"21.000 km",cambio:"Manual",combustivel:"Gasolina",preco:21990,cidade:"Serra Gaúcha",descricao:"Veículo de demonstração.",imagens:[],whatsapp:"",status:"publicado",destaque:true}
+// Dados de demonstração - será usado como fallback quando Supabase estiver vazio
+const veiculosDeDemonstracao=[
+  {id:"demo-1",type:"carro",brand:"Chevrolet",model:"Onix",version:"1.0 LT",year:2023,mileage:12000,transmission:"Manual",fuel:"Gasolina",price:68500,city:"Gramado",description:"Carro econômico, perfeito para uso urbano",whatsapp:"",status:"ativo",featured:true,vehicle_images:[]},
+  {id:"demo-2",type:"carro",brand:"Volkswagen",model:"Fox",version:"1.6 MSI Comfortline",year:2022,mileage:28500,transmission:"Automático",fuel:"Gasolina",price:72900,city:"Canela",description:"Confortável e confiável para o dia a dia",whatsapp:"",status:"ativo",featured:true,vehicle_images:[]},
+  {id:"demo-3",type:"carro",brand:"Fiat",model:"Argo",version:"1.3 Drive",year:2024,mileage:5200,transmission:"Manual",fuel:"Gasolina",price:75800,city:"Nova Petrópolis",description:"Novo, com tecnologia de ponta",whatsapp:"",status:"ativo",featured:false,vehicle_images:[]},
+  {id:"demo-4",type:"moto",brand:"Yamaha",model:"YZF-R3",version:"Esportiva",year:2023,mileage:8900,transmission:"Manual",fuel:"Gasolina",price:22500,city:"Gramado",description:"Moto esportiva e confiável",whatsapp:"",status:"ativo",featured:true,vehicle_images:[]},
+  {id:"demo-5",type:"moto",brand:"Honda",model:"CB 500F",version:"Naked",year:2022,mileage:15600,transmission:"Manual",fuel:"Gasolina",price:28700,city:"Canela",description:"Versátil e econômica",whatsapp:"",status:"ativo",featured:false,vehicle_images:[]}
 ];
+const moeda=valor=>Number(valor||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const nomeTipo=tipo=>tipo==="moto"?"Moto":"Carro";
+const escapar=texto=>String(texto??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 
-const estado = {tipoPagina:"todos",tipoCatalogo:"todos",ultimoFoco:null};
-const moeda = valor => valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const nomeTipo = tipo => tipo === "moto" ? "Moto" : "Carro";
-
-function urlWhatsapp(veiculo){
-  const numero = veiculo.whatsapp || configuracao.whatsappNumero;
-  if(!numero) return "#contato";
-  const mensagem = `Olá! Tenho interesse no ${veiculo.marca} ${veiculo.modelo} anunciado na CarSerra.`;
-  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+function adaptarVeiculo(item){
+  return {id:item.id,tipo:item.type,marca:item.brand,modelo:item.model,versao:item.version,ano:item.year,quilometragem:Number(item.mileage||0),cambio:item.transmission,combustivel:item.fuel,preco:Number(item.price),cidade:item.city,descricao:item.description,whatsapp:item.whatsapp,status:item.status,destaque:item.featured,imagens:(item.vehicle_images||[]).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.position-b.position).map(imagem=>({...imagem,url:CarSerraSupabase.publicUrl("vehicle-images",imagem.storage_path)}))};
 }
-
-function veiculosPublicados(tipo="todos"){
-  return veiculos.filter(veiculo => veiculo.status === "publicado" && (tipo === "todos" || veiculo.tipo === tipo));
+function urlWhatsappGeral(){const numero=configuracao.whatsappNumero.replace(/\D/g,"");return numero?`https://wa.me/${numero}?text=${encodeURIComponent(configuracao.mensagemContato)}`:`https://wa.me/?text=${encodeURIComponent(configuracao.mensagemContato)}`;}
+function urlWhatsapp(veiculo){const numero=(veiculo.whatsapp||configuracao.whatsappNumero).replace(/\D/g,"");if(!numero)return urlWhatsappGeral();return `https://wa.me/${numero}?text=${encodeURIComponent(`Olá! Tenho interesse no ${veiculo.marca} ${veiculo.modelo} anunciado na CarSerra.`)}`;}
+function urlWhatsappDetalhes(veiculo){const numero=(veiculo.whatsapp||configuracao.whatsappNumero).replace(/\D/g,"");if(!numero)return urlWhatsappGeral();const mensagem=`Olá! Tenho interesse no veículo ${veiculo.marca} ${veiculo.modelo} ${veiculo.versao||""} ${veiculo.ano} anunciado no site da CarSerra. Gostaria de saber mais informações.`;return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;}
+function veiculosPublicados(tipo="todos"){return veiculos.filter(v=>v.status==="ativo"&&(tipo==="todos"||v.tipo===tipo));}
+function fotoPlaceholder(v){const foto=v.imagens&&v.imagens[0];return foto?.url?'<div class="car-photo has-image"><img src="'+escapar(foto.url)+'" alt="'+escapar(foto.alt_text||v.marca+" "+v.modelo)+'" loading="lazy"></div>':'<div class="car-photo '+v.tipo+'" role="img" aria-label="Placeholder para foto do '+escapar(v.marca)+" "+escapar(v.modelo)+'"><span class="placeholder-'+v.tipo+'" aria-hidden="true"></span></div>';}
+function cardVeiculo(v){const destino=urlWhatsapp(v),novaAba=destino!=="#contato"?'target="_blank" rel="noopener"':"";return '<article class="car-card" data-vehicle-id="'+escapar(v.id)+'" tabindex="0" role="button" aria-label="Ver detalhes de '+escapar(v.marca)+" "+escapar(v.modelo)+'">'+fotoPlaceholder(v)+'<div class="car-info"><span class="type-badge">'+nomeTipo(v.tipo)+'</span><div class="meta">'+escapar(v.marca)+'</div><h3>'+escapar(v.modelo)+" "+escapar(v.versao)+'</h3><div class="meta">'+escapar(v.ano)+" · "+Number(v.quilometragem).toLocaleString("pt-BR")+' km</div><div class="vehicle-details"><span>'+escapar(v.cambio)+'</span><span>'+escapar(v.combustivel)+'</span><span>'+escapar(v.cidade)+'</span></div><div class="price">'+moeda(v.preco)+'</div><a class="btn btn-primary interest-btn" href="'+destino+'" '+novaAba+' aria-label="Tenho interesse no '+escapar(v.marca)+" "+escapar(v.modelo)+'">Tenho interesse</a></div></article>';}
+function renderVeiculos(areaId,resultadoId,lista,separar=false){
+  const area=document.getElementById(areaId);
+  if(separar){const carros=lista.filter(v=>v.tipo==="carro"),motos=lista.filter(v=>v.tipo==="moto");area.innerHTML=(carros.length?'<section class="catalog-group"><h3>CARROS</h3><div class="car-grid catalog-grid">'+carros.map(cardVeiculo).join("")+"</div></section>":"")+(motos.length?'<section class="catalog-group"><h3>MOTOS</h3><div class="car-grid catalog-grid">'+motos.map(cardVeiculo).join("")+"</div></section>":"");}
+  else area.innerHTML=lista.map(cardVeiculo).join("");
+  document.getElementById(resultadoId).textContent=lista.length?lista.length+" veículo(s) encontrado(s).":"Nenhum veículo encontrado.";
 }
-
-function fotoPlaceholder(veiculo){
-  return `<div class="car-photo ${veiculo.tipo}" role="img" aria-label="Placeholder para foto do ${veiculo.marca} ${veiculo.modelo}"><span class="placeholder-${veiculo.tipo}" aria-hidden="true"></span></div>`;
-}
-
-function cardVeiculo(veiculo){
-  const destino = urlWhatsapp(veiculo);
-  const abrirWhatsapp = destino !== "#contato" ? 'target="_blank" rel="noopener"' : "";
-  return `<article class="car-card">${fotoPlaceholder(veiculo)}<div class="car-info"><span class="type-badge">${nomeTipo(veiculo.tipo)}</span><div class="meta">${veiculo.marca}</div><h3>${veiculo.modelo} ${veiculo.versao}</h3><div class="meta">${veiculo.ano} · ${veiculo.quilometragem}</div><div class="vehicle-details"><span>${veiculo.cambio}</span><span>${veiculo.combustivel}</span><span>${veiculo.cidade}</span></div><div class="price">${moeda(veiculo.preco)}</div><a class="btn btn-primary interest-btn" href="${destino}" ${abrirWhatsapp} aria-label="Tenho interesse no ${veiculo.marca} ${veiculo.modelo}">Tenho interesse</a></div></article>`;
-}
-
-function renderVeiculos(areaId,resultadoId,lista){
-  document.getElementById(areaId).innerHTML = lista.map(cardVeiculo).join("");
-  document.getElementById(resultadoId).textContent = lista.length ? `${lista.length} veículo(s) encontrado(s)` : "Nenhum veículo encontrado.";
-}
-
-function atualizarAbas(seletor,tipo){
-  document.querySelectorAll(seletor).forEach(botao => {const ativo=botao.dataset.pageType===tipo || botao.dataset.catalogType===tipo;botao.classList.toggle("is-active",ativo);botao.setAttribute("aria-selected",ativo);});
-}
-
+function atualizarAbas(seletor,tipo){document.querySelectorAll(seletor).forEach(b=>{const ativo=b.dataset.pageType===tipo||b.dataset.catalogType===tipo;b.classList.toggle("is-active",ativo);b.setAttribute("aria-selected",ativo);});}
 function filtrarTipo(tipo){estado.tipoPagina=tipo;atualizarAbas("[data-page-type]",tipo);renderVeiculos("carros","resultado",veiculosPublicados(tipo));}
-function filtrarCatalogo(tipo){estado.tipoCatalogo=tipo;atualizarAbas("[data-catalog-type]",tipo);renderVeiculos("catalogo-carros","catalogo-resultado",veiculosPublicados(tipo));}
-
-function buscarCarros(){
-  const marca=document.getElementById("marca").value;
-  const modelo=document.getElementById("modelo").value.trim().toLowerCase();
-  const preco=Number(document.getElementById("preco").value)||Infinity;
-  const lista=veiculosPublicados(estado.tipoPagina).filter(veiculo => (!marca||veiculo.marca===marca) && (!modelo||`${veiculo.marca} ${veiculo.modelo} ${veiculo.versao}`.toLowerCase().includes(modelo)) && veiculo.preco<=preco);
-  renderVeiculos("carros","resultado",lista);
-  document.getElementById("estoque").scrollIntoView({behavior:"smooth"});
-}
-
+function filtrarCatalogo(tipo){estado.tipoCatalogo=tipo;atualizarAbas("[data-catalog-type]",tipo);renderVeiculos("catalogo-carros","catalogo-resultado",veiculosPublicados(tipo),tipo==="todos");}
+function buscarCarros(){const marca=document.getElementById("marca").value,modelo=document.getElementById("modelo").value.trim().toLowerCase(),preco=Number(document.getElementById("preco").value)||Infinity;const lista=veiculosPublicados(estado.tipoPagina).filter(v=>(!marca||v.marca===marca)&&(!modelo||`${v.marca} ${v.modelo} ${v.versao}`.toLowerCase().includes(modelo))&&v.preco<=preco);renderVeiculos("carros","resultado",lista);document.getElementById("estoque").scrollIntoView({behavior:"smooth"});}
 function mostrarTodos(){document.getElementById("marca").value="";document.getElementById("modelo").value="";document.getElementById("preco").value="";filtrarTipo("todos");}
 function abrirCatalogo(){estado.ultimoFoco=document.activeElement;const modal=document.getElementById("catalogo-modal");modal.hidden=false;document.body.style.overflow="hidden";filtrarCatalogo("todos");modal.querySelector(".modal-dialog").focus();}
 function fecharCatalogo(){const modal=document.getElementById("catalogo-modal");modal.hidden=true;document.body.style.overflow="";if(estado.ultimoFoco)estado.ultimoFoco.focus();}
-function configurarContato(){const link=document.getElementById("whatsapp-contato");link.href=configuracao.whatsappNumero?`https://wa.me/${configuracao.whatsappNumero}?text=${encodeURIComponent(configuracao.mensagemContato)}`:`https://wa.me/?text=${encodeURIComponent(configuracao.mensagemContato)}`;}
-
-document.addEventListener("click",evento=>{if(evento.target.matches("[data-close-modal]"))fecharCatalogo();});
-document.addEventListener("keydown",evento=>{if(evento.key==="Escape"&&!document.getElementById("catalogo-modal").hidden)fecharCatalogo();});
-configurarContato();filtrarTipo("todos");
+function renderOfertas(){renderVeiculos("ofertas-carros","ofertas-resultado",veiculos.filter(v=>v.status==="ativo"&&v.destaque));}
+function renderDetalhes(veiculo){veiculoDetalhesAtual=veiculo;const imagens=veiculo.imagens||[],principal=imagens[0];const galeria=principal?.url?'<div class="details-gallery"><div class="details-main-image"><img id="detalhes-imagem-principal" src="'+escapar(principal.url)+'" alt="'+escapar(principal.alt_text||veiculo.marca+" "+veiculo.modelo)+'"></div>'+(imagens.length>1?'<div class="details-thumbnails">'+imagens.map((imagem,index)=>'<button class="details-thumbnail'+(index===0?' is-active':'')+'" type="button" data-image-index="'+index+'" aria-label="Ver imagem '+(index+1)+'"><img src="'+escapar(imagem.url)+'" alt=""></button>').join("")+'</div>':'')+'</div>':fotoPlaceholder(veiculo);const destino=urlWhatsappDetalhes(veiculo);const novaAba=destino!=="#contato"?'target="_blank" rel="noopener"':"";document.getElementById("detalhes-conteudo").innerHTML='<div class="details-layout">'+galeria+'<div class="details-info"><span class="type-badge">'+nomeTipo(veiculo.tipo)+'</span><p class="meta">'+escapar(veiculo.marca)+'</p><h3>'+escapar(veiculo.modelo)+'</h3><p class="details-version">'+escapar(veiculo.versao)+'</p><p class="details-price">'+moeda(veiculo.preco)+'</p><dl class="details-specs"><div><dt>Ano</dt><dd>'+escapar(veiculo.ano)+'</dd></div><div><dt>Quilometragem</dt><dd>'+Number(veiculo.quilometragem).toLocaleString("pt-BR")+' km</dd></div><div><dt>Câmbio</dt><dd>'+escapar(veiculo.cambio)+'</dd></div><div><dt>Combustível</dt><dd>'+escapar(veiculo.combustivel)+'</dd></div></dl><h4>Descrição</h4><p class="details-description">'+escapar(veiculo.descricao||"Entre em contato para saber mais informações sobre este veículo.")+'</p><a class="btn btn-primary details-interest" href="'+destino+'" '+novaAba+'>Tenho interesse no veículo</a></div></div>'}
+function abrirDetalhes(id){const veiculo=veiculos.find(item=>String(item.id)===String(id));if(!veiculo)return;estado.ultimoFoco=document.activeElement;renderDetalhes(veiculo);const modal=document.getElementById("detalhes-modal");modal.hidden=false;document.body.style.overflow="hidden";modal.querySelector(".modal-dialog").focus();}
+function fecharDetalhes(){const modal=document.getElementById("detalhes-modal");modal.hidden=true;document.body.style.overflow=document.getElementById("catalogo-modal").hidden?"":"hidden";if(estado.ultimoFoco)estado.ultimoFoco.focus();}
+function selecionarImagem(index){const imagem=veiculoDetalhesAtual?.imagens?.[index],principal=document.getElementById("detalhes-imagem-principal");if(!imagem||!principal)return;principal.src=imagem.url;principal.alt=imagem.alt_text||"Imagem do veículo";document.querySelectorAll(".details-thumbnail").forEach((botao,botaoIndex)=>botao.classList.toggle("is-active",botaoIndex===index));}
+function configurarContato(){const destino=urlWhatsappGeral();document.querySelectorAll("[data-whatsapp-geral]").forEach(link=>{link.href=destino;link.target="_blank";link.rel="noopener";});const link=document.getElementById("whatsapp-contato");link.href=destino;}
+async function carregarConteudoPublico(){
+  const resultado=document.getElementById("resultado");resultado.textContent="Carregando veículos…";
+  if(!CarSerraSupabase.ready){resultado.textContent="Configure o Supabase para exibir os veículos.";return;}
+  const [catalogo,imagens]=await Promise.all([CarSerraSupabase.getPublicVehicles(),CarSerraSupabase.getSiteImages()]);
+  if(catalogo.error){resultado.textContent="Não foi possível carregar os veículos agora.";return;}
+  // Se não houver veículos no Supabase, usar dados de demonstração como fallback
+  const dadosVeiculos=catalogo.data&&catalogo.data.length>0?catalogo.data:veiculosDeDemonstracao;
+  veiculos=dadosVeiculos.map(adaptarVeiculo);filtrarTipo("todos");renderOfertas();
+  const hero=imagens.data?.find(imagem=>imagem.key==="hero_image");
+  if(hero?.storage_path){const visual=document.querySelector(".hero-visual");if(visual){visual.style.backgroundImage=`url("${CarSerraSupabase.publicUrl("site-images",hero.storage_path)}")`;visual.classList.add("has-site-image");}}
+}
+document.addEventListener("click",e=>{if(e.target.matches("[data-close-modal]"))fecharCatalogo();if(e.target.matches("[data-close-details]"))fecharDetalhes();const card=e.target.closest(".car-card[data-vehicle-id]");if(card&&!e.target.closest("a,button"))abrirDetalhes(card.dataset.vehicleId);const thumbnail=e.target.closest("[data-image-index]");if(thumbnail)selecionarImagem(Number(thumbnail.dataset.imageIndex));});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("catalogo-modal").hidden)fecharCatalogo();if(e.key==="Escape"&&!document.getElementById("detalhes-modal").hidden)fecharDetalhes();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".car-card[data-vehicle-id]")){e.preventDefault();abrirDetalhes(e.target.dataset.vehicleId);}});
+configurarContato();carregarConteudoPublico();

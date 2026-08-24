@@ -7,17 +7,53 @@
   <meta name="theme-color" content="#111a24">
   <title>CarSerra | Veículos na Serra Gaúcha</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="supabase-public.css">
+  <style>
+    @media (max-width: 560px) {
+      .hero { background-position: 68% bottom; background-size: auto 65%; background-color: #173f35; }
+      .hero-content { align-items: flex-start; padding-top: 0; }
+      .hero-copy { width: 100%; max-width: none; margin: 0; padding: 28px 15px 20px; background: #173f35f5; }
+      .hero-copy h1 { max-width: 340px; font-size: 36px; }
+      .hero-copy p { font-size: 15px; }
+      .hero-support { font-size: 13px !important; line-height: 1.4; }
+      .hero-actions { gap: 8px; margin-top: 18px; }
+      .hero-actions .hero-action { padding: 11px 14px; font-size: 12px; }
+      .hero { background-position: center top; background-size: 100% auto; }
+      .hero-content { align-items: flex-end; }
+      .hero-copy { padding: 20px 15px 22px; }
+    }
+    .emotional { position: relative; min-height: 560px; padding: 0; display: flex; align-items: center; color: #fff; background-image: linear-gradient(90deg, #10251fe8 0%, #173f35b8 34%, #173f3540 62%, #10251f28 100%), url("assets/imagens/mais-do-que-um-veiculo.png") !important; background-position: center; background-size: cover; background-repeat: no-repeat; overflow: hidden; }
+    .emotional-inner { width: min(1160px, 92%); min-height: 560px; display: flex; align-items: center; }
+    .emotional-copy { position: relative; z-index: 1; max-width: 560px; }
+    .emotional h2 { color: #fff; font-size: clamp(42px, 5vw, 68px); line-height: 1.02; }
+    .emotional-copy > p:last-child { color: #edf3ed; max-width: 510px; font-size: 17px; line-height: 1.55; }
+    .emotional-image { display: none; }
+    @media (max-width: 850px) { .emotional { min-height: 520px; background-position: center; } .emotional-inner { min-height: 520px; } .emotional-copy { max-width: 440px; } }
+    @media (max-width: 560px) { .emotional { min-height: 500px; background-position: center; } .emotional-inner { min-height: 500px; align-items: flex-end; padding-bottom: 28px; } .emotional-copy { max-width: 100%; padding: 24px 18px; background: #10251fd9; border-radius: 12px; } .emotional h2 { font-size: 38px; } .emotional-copy > p:last-child { font-size: 15px; } }
+  </style>
+  <style>
+    .hero { background-position: center 24% !important; background-size: cover !important; }
+    .emotional { background-image: linear-gradient(90deg, #10251f99 0%, #173f3555 34%, #173f351c 62%, #10251f12 100%), url("assets/imagens/mais-do-que-um-veiculo.png") !important; background-position: 65% center !important; background-size: cover !important; }
+    .footer-hero { min-height: 360px !important; background-image: linear-gradient(90deg, #10251f99 0%, #173f3555 45%, #173f351c 100%), url("assets/imagens/hero-rodape.png") !important; background-position: center 62% !important; background-size: cover !important; }
+    @media (max-width: 560px) {
+      .hero { background-position: center top !important; background-size: 100% auto !important; }
+      .emotional { background-position: 68% center !important; }
+      .footer-hero { min-height: 390px !important; background-position: 64% center !important; }
+    }
+  </style>
 </head>
 <body>
   <header class="header">
     <div class="container nav">
-      <a class="logo" href="#topo" aria-label="CarSerra, página inicial">Car<span>Serra</span></a>
+      <div class="brand-lockup"><a class="logo" href="#topo" aria-label="CarSerra, página inicial">Car<span>Serra</span></a><small>Compra · Venda · Troca</small></div>
       <nav aria-label="Navegação principal">
+        <a href="#topo">Início</a>
         <a href="#estoque">Veículos</a>
-        <a href="#como-funciona">Como funciona</a>
+        <a href="#ofertas">Ofertas</a>
+        <a href="#historia">Nossa História</a>
         <a href="#contato">Contato</a>
       </nav>
-      <a class="btn btn-outline" href="#contato">Anunciar carro</a>
+      <a class="btn btn-outline whatsapp-btn" href="#" data-whatsapp-geral>WhatsApp</a>
     </div>
   </header>
 
@@ -25,23 +61,18 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-content">
         <div class="hero-copy">
-          <span class="eyebrow">Vitrine de veículos da Serra Gaúcha</span>
-          <h1 id="hero-title">O sonho do carro próprio começa aqui</h1>
-          <p>Encontre seu próximo carro ou moto na Serra Gaúcha, compare as opções e fale diretamente com o anunciante.</p>
-          <a class="btn btn-primary hero-action" href="#busca">Encontrar meu veículo <span aria-hidden="true">→</span></a>
+          <h1 id="hero-title">Encontre seu próximo veículo</h1>
+          <p>Carros e motos selecionados para você.</p>
+          <p class="hero-support">Compra, venda e troca com confiança para começar uma nova fase.</p>
+          <div class="hero-actions"><a class="btn btn-primary hero-action" href="#estoque">Encontrar meu veículo <span aria-hidden="true">→</span></a></div>
         </div>
+      </div>
+    </section>
 
-        <div class="hero-visual" role="img" aria-label="Ilustração institucional de um veículo moderno parcialmente coberto por um pano vermelho">
-          <div class="mountains mountains-back"></div>
-          <div class="mountains mountains-front"></div>
-          <div class="road"></div>
-          <div class="vehicle-silhouette"><span class="window window-left"></span><span class="window window-right"></span><span class="wheel wheel-left"></span><span class="wheel wheel-right"></span></div>
-          <div class="red-cover"></div>
-          <div class="hero-visual-copy"><span>CarSerra</span><strong>Uma nova conquista espera por você.</strong><small>Imagem institucional</small></div>
-        </div>
-
+    <section id="estoque" class="section vehicle-section">
+      <div class="container">
         <div id="busca" class="search-card">
-          <div class="search-card-title"><strong>Encontre o seu veículo</strong><span>Filtros simples, escolha mais segura.</span></div>
+          <div class="search-card-title"><strong>Encontre o seu veículo</strong></div>
           <div class="search-grid">
             <label for="marca">Marca
               <select id="marca">
@@ -56,16 +87,11 @@
             <button class="btn btn-primary search-btn" type="button" onclick="buscarCarros()">Buscar veículos</button>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="estoque" class="section">
-      <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">Destaques</span><h2>Veículos em destaque</h2></div>
+          <div><h2>Encontre seu veículo</h2><p class="section-subtitle">Encontre carros e motos disponíveis para você.</p></div>
           <button class="link-btn" type="button" onclick="abrirCatalogo()">Ver catálogo completo <span aria-hidden="true">→</span></button>
         </div>
-        <div class="vehicle-tabs" role="tablist" aria-label="Filtrar veículos em destaque">
+        <div class="vehicle-tabs" role="tablist" aria-label="Filtrar veículos">
           <button class="vehicle-tab is-active" type="button" role="tab" aria-selected="true" data-page-type="todos" onclick="filtrarTipo('todos')">Todos</button>
           <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-page-type="carro" onclick="filtrarTipo('carro')">Carros</button>
           <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-page-type="moto" onclick="filtrarTipo('moto')">Motos</button>
@@ -75,12 +101,26 @@
       </div>
     </section>
 
-    <section id="como-funciona" class="how"><div class="container"><span class="eyebrow">Simples e seguro</span><h2>Comprar seu próximo carro ficou mais fácil.</h2><div class="steps"><article class="step"><b>01</b><h3>Encontre</h3><p>Use os filtros e descubra opções que combinam com seus planos.</p></article><article class="step"><b>02</b><h3>Compare</h3><p>Veja as informações principais antes de tomar sua decisão.</p></article><article class="step"><b>03</b><h3>Converse</h3><p>Fale com o anunciante pelo WhatsApp para tirar suas dúvidas.</p></article></div></div></section>
+    <section class="choice-section"><div class="container choice-layout"><div class="choice-copy"><span class="eyebrow">Uma escolha, muitos caminhos</span><h2>Toda conquista começa com uma escolha.</h2><p>O veículo certo pode representar muito mais do que uma compra. Pode ser o começo de uma nova fase.</p><a class="btn btn-primary" href="#estoque">Encontrar meu veículo</a></div><div class="choice-image" role="img" aria-label="Carro em uma paisagem inspiradora"></div></div></section>
 
-    <section id="contato" class="cta"><div class="container cta-box"><div><span class="eyebrow">Tem um veículo para vender?</span><h2>Coloque seu veículo na CarSerra.</h2><p>Estamos iniciando nossa operação e criando uma vitrine de veículos para compradores da Serra Gaúcha.</p></div><a id="whatsapp-contato" class="btn btn-light" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div></section>
+    <section id="ofertas" class="section featured-section">
+      <div class="container">
+        <div class="section-heading"><div><h2>Ofertas em destaque</h2><p class="section-subtitle">Oportunidades selecionadas pela CarSerra.</p></div></div>
+        <div id="ofertas-carros" class="car-grid" aria-live="polite"></div>
+        <p id="ofertas-resultado" class="resultado" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="por-que" class="why"><div class="container"><h2>Por que a CarSerra?</h2><p class="section-subtitle">Não queremos apenas vender. Queremos construir confiança.</p><div class="why-grid"><article class="step"><b>✓</b><h3>Veículos selecionados</h3></article><article class="step"><b>✓</b><h3>Atendimento próximo</h3></article><article class="step"><b>✓</b><h3>Compra, venda e troca</h3></article><article class="step"><b>✓</b><h3>Negociação transparente</h3></article></div></div></section>
+
+    <section class="emotional" aria-labelledby="emotional-title"><div class="container emotional-inner"><div class="emotional-copy"><h2 id="emotional-title">Mais do que um veículo</h2><p class="emotional-lead">Uma nova história começa aqui.</p><p>Comprar um carro ou uma moto não é apenas escolher um veículo.<br><br>É escolher o que vem depois.<br><br>Pode ser o carro que vai levar você para o trabalho todos os dias.<br><br>A moto que vai ajudar a conquistar uma nova oportunidade.<br><br>O primeiro veículo de uma família.<br><br>Ou simplesmente aquele veículo que você sempre quis ter.</p></div></div></section>
+
+    <section id="historia" class="story"><div class="container story-inner"><h2>Nossa história</h2><p class="section-subtitle">Toda empresa começa com um primeiro passo.</p><p>A CarSerra está começando sua operação.<br><br>Nascemos com uma ideia simples: aproximar pessoas de boas oportunidades e tornar a compra e venda de veículos uma experiência mais humana e transparente.<br><br>Hoje começamos com alguns veículos.<br><br>Amanhã queremos ter muito mais opções.<br><br>Mas existe algo que não queremos mudar: o compromisso de tratar cada negociação com respeito, transparência e atenção.<br><br>Porque, para nós, não se trata apenas de vender um carro.<br><br>É fazer parte de uma conquista.<br><br>É ajudar alguém a encontrar o veículo que fará parte do próximo capítulo da sua história.<br><br>A CarSerra está apenas começando.<br><br>E talvez o próximo capítulo dessa história comece com você.</p></div></section>
+
+    <section id="contato" class="cta"><div class="container cta-box"><div><span class="eyebrow">Fale conosco</span><h2>Gostou de algum veículo?</h2><p>Tire suas dúvidas pelo WhatsApp.</p></div><a id="whatsapp-contato" class="btn whatsapp-btn" href="#" target="_blank" rel="noopener">WhatsApp</a></div></section>
   </main>
 
-  <footer><div class="container footer"><strong>Car<span>Serra</span></strong><p>Portal de veículos da Serra Gaúcha</p><small>© 2026 CarSerra. Projeto inicial.</small></div></footer>
+  <footer class="footer-hero"><div class="container footer"><strong>Car<span>Serra</span></strong><p>Compra · Venda · Troca</p><div class="footer-social" aria-label="Redes sociais"><a class="social-icon" href="#facebook-carserra" aria-label="Facebook CarSerra" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 1.9-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg></a><a class="social-icon" href="#instagram-carserra" aria-label="Instagram CarSerra" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" class="social-dot"/></svg></a><a class="social-icon" href="#" data-whatsapp-geral aria-label="WhatsApp CarSerra" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L3.5 20.5l4.3-1.2A8.5 8.5 0 1 0 12 3.5Zm0 2a6.5 6.5 0 0 1 5.5 9.9l-.4.6.6 2.1-2.1-.6-.6.4A6.5 6.5 0 1 1 12 5.5Zm-2 3c-.3 0-.6.2-.8.5-.2.4-.7 1.1-.7 2.1 0 1 .7 2 1 2.4.3.4 1.8 2.9 4.4 4 .6.3 1.1.4 1.5.5.6.2 1.1.1 1.5-.1.5-.2 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.7-.4l-1.4-.7c-.4-.2-.6-.2-.8.2l-.6.8c-.2.2-.3.3-.7.1-.4-.2-1-.4-1.8-1.1-.7-.6-1.2-1.4-1.3-1.6-.1-.3 0-.4.2-.6l.5-.6c.2-.2.2-.4.1-.7l-.6-1.5c-.2-.4-.4-.4-.7-.4Z"/></svg></a></div><div class="footer-hours"><strong>Atendimento</strong><span>Segunda a sexta<br>08:30 às 12:00 e 13:30 às 18:00</span><span>Sábado<br>08:00 às 12:00</span></div><small>© 2026 CarSerra</small><div class="footer-credit" hidden>Site desenvolvido por <a data-company-name data-company-url></a></div></div></footer>
 
   <div id="catalogo-modal" class="modal" hidden>
     <div class="modal-backdrop" data-close-modal></div>
@@ -92,11 +132,22 @@
           <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-catalog-type="carro" onclick="filtrarCatalogo('carro')">Carros</button>
           <button class="vehicle-tab" type="button" role="tab" aria-selected="false" data-catalog-type="moto" onclick="filtrarCatalogo('moto')">Motos</button>
         </div>
-        <div id="catalogo-carros" class="car-grid catalog-grid" aria-live="polite"></div>
+        <div id="catalogo-carros" class="catalog-sections" aria-live="polite"></div>
         <p id="catalogo-resultado" class="resultado" aria-live="polite"></p>
       </div>
     </section>
   </div>
+
+  <div id="detalhes-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-details></div>
+    <section class="modal-dialog details-dialog" role="dialog" aria-modal="true" aria-labelledby="detalhes-title" tabindex="-1">
+      <header class="modal-header"><div><span class="eyebrow">CarSerra</span><h2 id="detalhes-title">Detalhes do veículo</h2></div><button class="modal-close" type="button" aria-label="Fechar detalhes" onclick="fecharDetalhes()">×</button></header>
+      <div id="detalhes-conteudo" class="modal-content details-content"></div>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

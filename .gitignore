@@ -1,0 +1,5 @@
+# Configuração local opcional do Supabase (não versione chaves reais aqui)
+supabase-config.local.js
+.env
+.env.*
+!.env.example
